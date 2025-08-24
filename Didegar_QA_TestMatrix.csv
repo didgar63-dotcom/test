@@ -1,0 +1,14 @@
+﻿Module,Requirement,Negative Scenario,Expected Handling,Result
+Auth & KYC,Signup only with owner phone,User with non-owner SIM rejected,Block & log,Pass/Fail
+Biometric,Fingerprint confirm at contract,Spoof attempt (replay),Detect & block,Pass/Fail
+Video Pledge,10s video capture mandatory,No face / low light,Prompt & retry,Pass/Fail
+AI Analysis,Authenticity verdict,Adversarial photo / stock image,Flag risk,Pass/Fail
+AI Pricing,Used vs New estimate,Edge cases / rare items,Wider interval + uncertainty,Pass/Fail
+Logistics,Secure pickup checklist,Mismatch vs photos,Escalate & hold,Pass/Fail
+Logistics,Electric device on-site test,Test fails,Abort & return,Pass/Fail
+Contracts,Click+OTP+Draw signature,Network loss mid-sign,Resume & notarize log,Pass/Fail
+Deposit,Hybrid deposit rules,Insufficient deposit,Switch to secure mode or deny,Pass/Fail
+Auctions,Anti-bot & fair bidding,Bid sniping,Soft-close + cooldown,Pass/Fail
+Notifications,SMS on each milestone,Carrier delay,Retry & push fallback,Pass/Fail
+Fraud,Duplicate image detection,Perceptual hash collision,CLIP cross-check,Pass/Fail
+Real Estate,Valuation,Outlier comps,Downweight & explain,Pass/Fail

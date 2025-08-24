@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: Didegar Core API
+  version: 0.1.0
+servers:
+  - url: https://api.didegar.example/v1
+paths:
+  /auth/signup:
+    post:
+      summary: Signup with verified phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                national_id:
+                  type: string
+                otp:
+                  type: string
+              required: [phone, otp]
+      responses:
+        "201":
+          description: Created
+  /auth/biometric/confirm:
+    post:
+      summary: Confirm fingerprint event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                session_id: { type: string }
+                event: { type: string, enum: [login, contract_sign, pickup, dropoff, deposit_release] }
+              required: [session_id, event]
+      responses:
+        "200":
+          description: OK
+  /listings:
+    post:
+      summary: Create a listing (sale or rent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode: { type: string, enum: [sale, rent] }
+                secure_delivery: { type: boolean }
+                category: { type: string }
+                title: { type: string }
+                description: { type: string }
+                media: { type: array, items: { type: string, format: uri } }
+                price_expectation: { type: number }
+              required: [mode, category, title]
+      responses:
+        "201":
+          description: Created
+  /ai/analyze:
+    post:
+      summary: Analyze item for authenticity & pricing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                media: { type: array, items: { type: string, format: uri } }
+                metadata: { type: object }
+              required: [media]
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category: { type: string }
+                  authenticity:
+                    type: object
+                    properties:
+                      verdict: { type: string, enum: [likely_original, likely_fake, uncertain] }
+                      confidence: { type: number }
+                      evidence: { type: array, items: { type: string } }
+                  pricing:
+                    type: object
+                    properties:
+                      new_price_estimate: { type: number }
+                      used_price_estimate: { type: number }
+                      interval: { type: array, items: { type: number } }
+                      rationale: { type: array, items: { type: string } }
+  /logistics/track:
+    get:
+      summary: Track a shipment
+      parameters:
+        - in: query
+          name: tracking_code
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Tracking status
+  /vip/advise:
+    post:
+      summary: Smart advisory (pricing/timing/content)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                goal: { type: string, enum: [sell_fast, sell_best_price, rent_fast, rent_premium] }
+                item_context: { type: object }
+      responses:
+        "200":
+          description: Advice bundle
